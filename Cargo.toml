@@ -1,0 +1,29 @@
+[package]
+name = "r_capturescreen"
+version = "0.1.0"
+edition = "2024"
+description = "macOS-style screen recorder that exports .mp4"
+
+[dependencies]
+chrono = "0.4"
+dark-light = "3.0.0"
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "default_fonts"] }
+egui = "0.37.0"
+image = "0.25"
+open = "5"
+raw-window-handle = "0.6"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+xcap = "0.9.10"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Optimize dependencies even in dev builds: image resizing and egui painting
+# are unusably slow otherwise.
+[profile.dev.package."*"]
+opt-level = 3
