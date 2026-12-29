@@ -1,0 +1,5 @@
+# Link the CRT statically so a portable copy runs on a PC that has never had
+# the Visual C++ redistributable installed. Without this the exe imports
+# VCRUNTIME140.dll and dies at startup with a missing-DLL dialog.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,13 +1,30 @@
 //! Small Windows-specific helpers, kept behind plain functions so the rest of
 //! the app never has to think about them.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+
+/// A copy of `program` shipped alongside the executable, if there is one.
+///
+/// This is what makes a portable build portable: an `ffmpeg.exe` sitting next
+/// to the app (or under `ffmpeg\` / `bin\`) is used in preference to whatever
+/// the host PC happens to have on `PATH` — including when it has none at all.
+fn sibling(program: &str) -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let file = format!("{program}.exe");
+    [dir.join(&file), dir.join("ffmpeg").join(&file), dir.join("bin").join(&file)]
+        .into_iter()
+        .find(|p| p.is_file())
+}
 
 /// Spawns child processes (ffmpeg/ffprobe) without flashing a console window,
 /// which would otherwise be visible *and* end up inside the recording.
 pub fn command(program: &str) -> Command {
-    let mut cmd = Command::new(program);
+    let mut cmd = match sibling(program) {
+        Some(path) => Command::new(path),
+        None => Command::new(program),
+    };
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
